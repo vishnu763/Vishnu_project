@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FreshMart - Grocery Shop Manager</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f2fbf2;color:#222}
+header{background:#16a34a;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+header h1{font-size:22px} header p{font-size:12px;opacity:.9}
+nav{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;background:#fff;position:sticky;top:52px;z-index:9}
+nav button{border:1px solid #ddd;background:#fff;padding:9px 16px;border-radius:20px;cursor:pointer;white-space:nowrap}
+nav button.active{background:#16a34a;color:#fff;border-color:#16a34a}
+.hero{margin:12px 16px;border-radius:16px;overflow:hidden;position:relative;height:180px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero div{position:absolute;inset:0;background:rgba(0,0,0,.45);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:20px}
+.hero h2{font-size:28px}.hero p{margin-top:6px}
+.wrap{padding:0 16px 40px;max-width:1100px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card b{font-size:26px;display:block;margin-top:6px}.green{color:#16a34a}.red{color:#ef4444}
+.catrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.cat{border-radius:14px;overflow:hidden;position:relative;height:110px;cursor:pointer;border:3px solid transparent}
+.cat.active{border-color:#16a34a}.cat img{width:100%;height:100%;object-fit:cover}
+.cat span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;padding:8px;font-weight:bold}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.toolbar input,.toolbar select,.form input,.form select{padding:10px;border:1px solid #ddd;border-radius:10px;flex:1;min-width:140px}
+.btn{background:#16a34a;color:#fff;border:0;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:bold}
+.btn.orange{background:#f97316}.btn.red{background:#ef4444}.btn.grey{background:#eee;color:#333}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pcard{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.pcard.low{border:2px solid #ef4444}
+.pcard img{width:100%;height:130px;object-fit:cover}
+.pcard .in{padding:12px}.badge{background:#fee2e2;color:#dc2626;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:bold}
+.price{color:#16a34a;font-weight:bold;font-size:18px;margin:6px 0}
+.row{display:flex;gap:6px;margin-top:8px}.row button{flex:1;padding:8px;border:0;border-radius:8px;cursor:pointer;font-weight:bold}
+.edit{background:#fef3c7}.del{background:#fee2e2;color:#b91c1c}
+.form{background:#fff;padding:16px;border-radius:14px;margin:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form h3{grid-column:1/-1}
+table{width:100%;background:#fff;border-radius:14px;overflow:hidden;border-collapse:collapse}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
+.qty button{width:28px;height:28px;border:1px solid #ddd;background:#fff;border-radius:6px;cursor:pointer}
+.total{font-size:22px;font-weight:bold;text-align:right;margin:14px 0}
+.bill{background:#fff;padding:14px;border-radius:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:12px 20px;border-radius:20px;display:none;z-index:99}
+@media(max-width:700px){.cards,.catrow{grid-template-columns:1fr 1fr}.grid{grid-template-columns:repeat(2,1fr)}.form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><h1>🥬 FreshMart</h1><p>Grocery Shop Manager</p></div><div>Fresh • Fast • Affordable</div></header>
+<nav>
+<button class="active" onclick="show('dash',this)">🏠 Dashboard</button>
+<button onclick="show('prod',this)">🛒 Products</button>
+<button onclick="show('bill',this)">🧾 Billing</button>
+<button onclick="show('history',this)">📜 Bill History</button>
+</nav>
+
+<div class="wrap">
+<!-- DASHBOARD -->
+<div id="dash">
+<div class="hero"><img src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=1200&q=80"><div><h2>Fresh Vegetables & Fruits</h2><p>Daily fresh stock • Best price • Fast billing</p></div></div>
+<div class="cards">
+<div class="card">Total Products<b id="tProd">0</b></div>
+<div class="card">Total Stock Value<b class="green" id="tVal">₹0</b></div>
+<div class="card">Low Stock (below 10)<b class="red" id="tLow">0</b></div>
+</div>
+<h3 style="margin:10px 0">Shop by Category</h3>
+<div class="catrow">
+<div class="cat" onclick="filterCat('Vegetables',this)"><img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&q=80"><span>🥦 Vegetables</span></div>
+<div class="cat" onclick="filterCat('Fruits',this)"><img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=600&q=80"><span>🍎 Fruits</span></div>
+<div class="cat" onclick="filterCat('Dairy',this)"><img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80"><span>🥛 Dairy</span></div>
+</div>
+<h3>Low Stock Alert ⚠️</h3><div id="lowList" style="margin:10px 0"></div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="prod" style="display:none">
+<div class="form"><h3>➕ Add / Edit Product</h3>
+<input id="fName" placeholder="Product Name - ex: Tomato">
+<select id="fCat"><option>Vegetables</option><option>Fruits</option><option>Dairy</option><option>Snacks</option><option>Beverages</option><option>Others</option></select>
+<input id="fPrice" type="number" placeholder="Price ₹">
+<input id="fStock" type="number" placeholder="Stock Quantity">
+<select id="fUnit"><option>kg</option><option>litre</option><option>piece</option></select>
+<input id="fImg" placeholder="Image URL (optional)">
+<input type="hidden" id="fId">
+<button class="btn" onclick="saveProduct()" style="grid-column:1/-1">Save Product ✅</button>
+</div>
+<div class="toolbar"><input id="search" placeholder="🔍 Search products..." oninput="renderProducts()"><select id="catFilter" onchange="renderProducts()"><option value="">All Categories</option><option>Vegetables</option><option>Fruits</option><option>Dairy</option><option>Snacks</option><option>Beverages</option><option>Others</option></select></div>
+<div class="grid" id="pGrid"></div>
+</div>
+
+<!-- BILLING -->
+<div id="bill" style="display:none">
+<h3 style="margin:12px 0">🧾 New Bill - Click + to add to cart</h3>
+<div class="grid" id="billGrid"></div>
+<h3 style="margin:18px 0 8px">🛒 Cart</h3>
+<div id="cartBox"></div>
+<div class="total">Total: <span id="cartTotal">₹0</span></div>
+<input id="custName" placeholder="Customer Name (optional)" style="padding:10px;border:1px solid #ddd;border-radius:10px;width:100%;margin-bottom:10px">
+<button class="btn" onclick="saveBill()" style="width:100%;padding:14px;font-size:16px">Save Bill & Reduce Stock ✅</button>
+</div>
+
+<!-- HISTORY -->
+<div id="history" style="display:none">
+<h3 style="margin:12px 0">📜 Bill History</h3>
+<button class="btn red" onclick="clearHistory()">Clear History</button>
+<div id="histBox" style="margin-top:12px"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+let products=[
+{id:1,name:"Tomato",category:"Vegetables",price:30,stock:25,unit:"kg",img:"https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=600&q=80"},
+{id:2,name:"Potato",category:"Vegetables",price:25,stock:5,unit:"kg",img:"https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=600&q=80"},
+{id:3,name:"Onion",category:"Vegetables",price:35,stock:40,unit:"kg",img:"https://images.unsplash.com/photo-1518977956812-cd3dbadaaf31?w=600&q=80"},
+{id:4,name:"Apple",category:"Fruits",price:120,stock:18,unit:"kg",img:"https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&q=80"},
+{id:5,name:"Banana",category:"Fruits",price:40,stock:8,unit:"kg",img:"https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=600&q=80"},
+{id:6,name:"Mango",category:"Fruits",price:80,stock:15,unit:"kg",img:"https://images.unsplash.com/photo-1553279768-865429fa0078?w=600&q=80"},
+{id:7,name:"Milk",category:"Dairy",price:55,stock:20,unit:"litre",img:"https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80"},
+{id:8,name:"Curd",category:"Dairy",price:35,stock:6,unit:"piece",img:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&q=80"},
+{id:9,name:"Biscuits",category:"Snacks",price:20,stock:50,unit:"piece",img:"https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80"},
+{id:10,name:"Juice",category:"Beverages",price:60,stock:12,unit:"litre",img:"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600&q=80"},
+{id:11,name:"Carrot",category:"Vegetables",price:28,stock:30,unit:"kg",img:"https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=600&q=80"},
+{id:12,name:"Orange",category:"Fruits",price:70,stock:22,unit:"kg",img:"https://images.unsplash.com/photo-1547514701-427821fd4b11?w=600&q=80"},
+];
+let cart={}; let bills=JSON.parse(localStorage.getItem('freshmart_bills')||'[]');
+let catImgs={Vegetables:"https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&q=80",Fruits:"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=600&q=80",Dairy:"https://images.unsplash.com/photo-1550583724-b2692b85b150?w=600&q=80",Snacks:"https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&q=80",Beverages:"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=600&q=80",Others:"https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=80"};
+function toast(m){let t=document.getElementById('toast');t.innerText=m;t.style.display='block';setTimeout(()=>t.style.display='none',2000)}
+function show(id,btn){['dash','prod','bill','history'].forEach(x=>document.getElementById(x).style.display=x===id?'block':'none');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(id==='dash')renderDash();if(id==='prod')renderProducts();if(id==='bill')renderBill();if(id==='history')renderHistory()}
+function filterCat(c,el){document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));if(el)el.classList.add('active');document.getElementById('catFilter').value=c;show('prod',document.querySelectorAll('nav button')[1]);renderProducts()}
+function renderDash(){document.getElementById('tProd').innerText=products.length;document.getElementById('tVal').innerText='₹'+products.reduce((s,p)=>s+p.price*p.stock,0);let low=products.filter(p=>p.stock<10);document.getElementById('tLow').innerText=low.length;document.getElementById('lowList').innerHTML=low.length?low.map(p=>`<span class="badge">${p.name} - only ${p.stock} ${p.unit} left</span> `).join(''):'<p style="color:green">All stocks are good ✅</p>'}
+function imgOf(p){return p.img||catImgs[p.category]||catImgs.Others}
+function renderProducts(){
+let s=(document.getElementById('search').value||'').toLowerCase();let c=document.getElementById('catFilter').value;
+let list=products.filter(p=>(!c||p.category===c)&&p.name.toLowerCase().includes(s));
+document.getElementById('pGrid').innerHTML=list.map(p=>`<div class="pcard ${p.stock<10?'low':''}"><img src="${imgOf(p)}" onerror="this.src='${catImgs[p.category]}'"><div class="in"><b>${p.name}</b><div style="font-size:13px;color:#666">${p.category} • ${p.stock} ${p.unit}</div><div class="price">₹${p.price}</div>${p.stock<10?'<span class="badge">⚠️ Low Stock</span>':''}<div class="row"><button class="edit" onclick="editP(${p.id})">Edit</button><button class="del" onclick="delP(${p.id})">Delete</button></div><div class="row"><button class="btn" onclick="addCart(${p.id})">+ Add to Bill</button></div></div></div>`).join('')||'<p>No products found</p>';renderDash();
+}
+function saveProduct(){
+let name=document.getElementById('fName').value.trim();let price=+document.getElementById('fPrice').value;let stock=+document.getElementById('fStock').value;
+if(!name||!price||stock===''){toast('Please fill name, price, stock');return}
+let id=document.getElementById('fId').value;
+let obj={name,category:document.getElementById('fCat').value,price,stock,unit:document.getElementById('fUnit').value,img:document.getElementById('fImg').value.trim()};
+if(id){let i=products.findIndex(p=>p.id==id);products[i]={...products[i],...obj}}else{obj.id=Date.now();products.unshift(obj)}
+['fName','fPrice','fStock','fImg','fId'].forEach(x=>document.getElementById(x).value='');renderProducts();toast('Product saved ✅');
+}
+function editP(id){let p=products.find(x=>x.id===id);document.getElementById('fName').value=p.name;document.getElementById('fCat').value=p.category;document.getElementById('fPrice').value=p.price;document.getElementById('fStock').value=p.stock;document.getElementById('fUnit').value=p.unit;document.getElementById('fImg').value=p.img||'';document.getElementById('fId').value=p.id;window.scrollTo(0,0);toast('Edit pannunga, aprom Save pannunga')}
+function delP(id){if(!confirm('Delete pannalama?'))return;products=products.filter(p=>p.id!==id);renderProducts();toast('Deleted 🗑️')}
+function renderBill(){
+document.getElementById('billGrid').innerHTML=products.map(p=>`<div class="pcard ${p.stock<10?'low':''}"><img src="${imgOf(p)}"><div class="in"><b>${p.name}</b><div style="font-size:13px;color:#666">${p.stock} ${p.unit} available</div><div class="price">₹${p.price}</div><button class="btn" style="width:100%" onclick="addCart(${p.id})">+ Add to Cart</button></div></div>`).join('');
+renderCart();
+}
+function addCart(id){let p=products.find(x=>x.id===id);if((cart[id]||0)>=p.stock){toast('Stock illa!');return}cart[id]=(cart[id]||0)+1;renderCart();toast(p.name+' added 🛒')}
+function renderCart(){
+let keys=Object.keys(cart);let total=0;let html='';
+if(!keys.length)html='<p>Cart empty - product-a add pannunga</p>';
+keys.forEach(id=>{let p=products.find(x=>x.id==id);if(!p)return;let q=cart[id];let amt=p.price*q;total+=amt;html+=`<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:10px;border-radius:10px;margin-bottom:8px"><span><b>${p.name}</b> - ₹${p.price} x ${q} = <b>₹${amt}</b></span><span class="qty"><button onclick="chg(${id},-1)">-</button> ${q} <button onclick="chg(${id},1)">+</button> <button class="btn red" onclick="chg(${id},-99)">✕</button></span></div>`});
+document.getElementById('cartBox').innerHTML=html;document.getElementById('cartTotal').innerText='₹'+total;
+}
+function chg(id,d){if(d===-99)delete cart[id];else{cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id]}renderCart()}
+function saveBill(){
+let keys=Object.keys(cart);if(!keys.length){toast('Cart empty!');return}
+let total=0;let items=keys.map(id=>{let p=products.find(x=>x.id==id);let q=cart[id];total+=p.price*q;p.stock-=q;return{name:p.name,price:p.price,qty:q}});
+bills.unshift({date:new Date().toLocaleString(),customer:document.getElementById('custName').value||'Walk-in',items,total});
+localStorage.setItem('freshmart_bills',JSON.stringify(bills));cart={};document.getElementById('custName').value='';renderBill();renderDash();toast('Bill saved ✅ Total ₹'+total);
+}
+function renderHistory(){
+document.getElementById('histBox').innerHTML=bills.length?bills.map((b,i)=>`<div class="bill"><b>Bill #${bills.length-i} - ${b.date}</b> • ${b.customer}<div style="margin:6px 0">${b.items.map(it=>`${it.name} x ${it.qty} = ₹${it.price*it.qty}`).join('<br>')}</div><b>Total: ₹${b.total}</b></div>`).join(''):'<p>No bills yet</p>';
+}
+function clearHistory(){if(!confirm('History clear pannalama?'))return;bills=[];localStorage.removeItem('freshmart_bills');renderHistory();toast('History cleared')}
+renderDash();renderProducts();
+</script>
+</body>
+</html>
